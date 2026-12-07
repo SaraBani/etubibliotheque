@@ -1,0 +1,50 @@
+# À placer dans C:\projets (le dossier qui contient les deux projets)
+# Lancer :  docker compose up --build
+services:
+
+  # Base de données MySQL
+  mysql:
+    image: 'mysql:8.4'                      # version fixée (au lieu de latest)
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}   # plus de mot de passe écrit en dur
+    volumes:
+      - db_data:/var/lib/mysql              # les données sont gardées
+    healthcheck:                            # "Healthy" quand MySQL répond
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Back-end Spring Boot
+  backend:
+    build: ./etubibliotheque-backend        # utilise le Dockerfile de ce dossier
+    environment:
+      DB_HOST: mysql                        # le nom du service, pas localhost
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"  # Docker Compose est déjà lancé ici
+    ports:
+      - '8080:8080'                         # port du PC : port du conteneur
+    depends_on:
+      mysql:
+        condition: service_healthy          # attend que MySQL soit prêt
+    restart: on-failure                     # réessaie si MySQL n'était pas encore prêt
+
+  # Front-end Angular servi par Nginx
+  frontend:
+    build: ./etubibliotheque-frontend
+    ports:
+      - '4200:80'                           # http://localhost:4200
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

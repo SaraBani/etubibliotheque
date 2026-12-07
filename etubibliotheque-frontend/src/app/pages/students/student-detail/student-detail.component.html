@@ -1,0 +1,5 @@
+<section class="page"><h1>Détail étudiant</h1>
+@if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+@if (student) { <dl><dt>Prénom</dt><dd>{{student.firstName}}</dd><dt>Nom</dt><dd>{{student.lastName}}</dd><dt>Email</dt><dd>{{student.email}}</dd></dl>
+<div class="actions"><a routerLink="/students">Retour</a><a [routerLink]="['/students',student.id,'edit']">Modifier</a><button type="button" (click)="deleteStudent()">Supprimer</button></div> }
+</section>

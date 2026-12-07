@@ -1,0 +1,57 @@
+RAPPORT SIMPLE — CORRECTIONS DE L’AUTHENTIFICATION — 24 novembre 2026
+
+1. Projets concernés
+Back-end : C:\Users\s.bani\Downloads\Back-end---Testez-et-am-liorez-une-application-existante-main\Back-end---Testez-et-am-liorez-une-application-existante-main
+Front-end : C:\Users\s.bani\Downloads\Front-end\Front-end---Testez-et-am-liorez-une-application-existante-main
+La copie ancienne dans Downloads\Back-end n’a pas été modifiée. Le dépôt document-api (.NET), ouvert au départ, n’est pas le projet concerné.
+
+2. Ce qui était déjà corrigé avant cette intervention
+UserService.java vérifiait déjà le mot de passe avec le hash enregistré et renvoyait une erreur 401 pour des identifiants incorrects.
+JwtService.java générait déjà un JWT signé HS256 et vérifiait sa signature, son émetteur et ses dates.
+La lecture du JSON, la validation des champs, la sécurité Bearer et CORS étaient déjà en place.
+Ces corrections du rapport du 17 novembre ont été conservées et leurs tests relancés. Elles ne sont pas présentées comme de nouvelles modifications.
+
+3. Nouvelles modifications du back-end
+- src/main/java/com/openclassrooms/etudiant/controller/UserController.java : réponse de connexion typée ResponseEntity<String>, type text/plain explicite et Cache-Control: no-store pour éviter la mise en cache du token.
+- src/test/java/com/openclassrooms/etudiant/controller/LoginHttpTest.java : vérification du type texte et de l’en-tête de cache, en plus de la signature du JWT et de son utilisation sur une route de test protégée.
+- postman/authentification.postman_collection.json : collection de six requêtes avec assertions (inscription, connexion valide, mauvais mot de passe, compte inconnu, champs absents, champs blancs).
+
+4. Nouvelles modifications du front-end (chemins relatifs à src/app)
+- core/models/Login.ts : modèle des identifiants envoyés au back-end.
+- core/service/user.service.ts : appel POST /api/login avec responseType: 'text', conservation du JWT en mémoire, lecture du token et déconnexion. Un nouvel essai efface le token précédent.
+- pages/login/login.component.ts et login.component.html : formulaire de connexion, champs obligatoires, mot de passe masqué, protection contre les doubles envois et messages de succès/erreur. Le mot de passe est effacé du formulaire après succès.
+- app.routes.ts : ajout de /login, accueil redirigé vers /login et route inconnue redirigée vers /login. L’ancienne route affichait AppComponent qui ne contenait qu’un router-outlet.
+- pages/register/register.component.ts : redirection vers /login après inscription réussie.
+- pages/register/register.component.html : mot de passe masqué à la saisie.
+- core/service/user.service.spec.ts : tests du contrat HTTP texte et de la suppression d’un ancien token lors d’un échec.
+- pages/login/login.component.spec.ts : tests des champs invalides, du succès, des erreurs 400/401/réseau/serveur et des doubles envois.
+- pages/register/register.component.spec.ts : remplacement du test de création par un test de redirection après inscription, avec un service simulé correctement instancié.
+
+5. Résultats réellement exécutés
+Tests exécutés dans une copie temporaire des projets, avant application des mêmes fichiers aux originaux.
+Java 21 portable + Maven Wrapper : mvnw.cmd -Dtest=UserServiceTest,JwtServiceTest,LoginHttpTest package
+Résultat : BUILD SUCCESS — 16 tests réussis, 0 échec, 0 erreur ; JAR produit dans la copie temporaire.
+Angular : npm test -- --runInBand
+Résultat : 4 suites réussies, 12 tests réussis.
+Angular : npm run build
+Résultat : compilation réussie ; avertissement de bundle initial à 635,44 kB pour un seuil d’avertissement de 500 kB (seuil d’erreur : 1 MB). Avertissement également sur les données anciennes de baseline-browser-mapping.
+Les commandes Angular ont nécessité une autorisation réseau pour les dépendances puis une autorisation de lancement d’esbuild. Elles ont réussi après autorisation.
+Journaux fournis : validation-20261124.log (back-end), tests-20261124.log et build-20261124.log (front-end).
+
+6. Limites précises
+Docker est toujours inaccessible (pipe docker_engine absent). Les tests MySQL et le démarrage réel de l’application avec sa base ne sont donc pas validés ici.
+MockMvc utilise la chaîne de sécurité, BCrypt et les services réels, mais simule le repository.
+Pas de session de débogage avec points d’arrêt ni de parcours manuel dans un navigateur ou dans Postman : analyse du code et tests automatisés effectués.
+La collection Postman est préparée, pas exécutée. Elle crée un compte de test ; l’utiliser sur une base de développement.
+Le token Angular est conservé seulement en mémoire : un rechargement de page impose une nouvelle connexion. Il n’existe pas encore de page métier protégée dans ce front-end ; aucun parcours de ce type n’est revendiqué.
+
+7. Pour vérifier sur votre poste
+Back-end : suivre DEMARRAGE.md, renseigner .env et JWT_SECRET, activer Java 21, démarrer Docker Desktop, puis lancer mvnw.cmd spring-boot:run depuis le dossier back-end ci-dessus.
+Front-end : depuis le dossier front-end ci-dessus, lancer npm ci puis npm start. Ouvrir http://localhost:4200, créer un compte, puis se connecter.
+Le proxy Angular existant transmet /api à http://localhost:8080. Aucun changement du proxy n’était nécessaire.
+Postman : Import > sélectionner postman/authentification.postman_collection.json, puis exécuter les six requêtes dans l’ordre. baseUrl vaut http://localhost:8080. Les identifiants de test sont générés par la première requête et le JWT est enregistré dans la variable token après succès. Ne pas exporter les variables contenant un token actif.
+Après démarrage de Docker, lancer aussi mvnw.cmd clean test pour la suite complète avec MySQL.
+
+8. Sauvegarde
+Les versions précédentes des fichiers remplacés sont conservées dans .auth-backup-20261124 à la racine de chaque projet. Les fichiers nouvellement créés sont identifiés dans le manifeste d’application de la copie temporaire.
+Le rapport historique RAPPORT_TESTS.md du 17 novembre reste inchangé ; le présent fichier décrit la nouvelle intervention et la présence du front-end.

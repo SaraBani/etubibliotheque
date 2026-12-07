@@ -1,0 +1,23 @@
+<main>
+  <h1>Connexion</h1>
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <p>
+      <label for="login">Identifiant</label>
+      <input id="login" type="text" formControlName="login" autocomplete="username" />
+    </p>
+    @if (loginForm.controls.login.touched && loginForm.controls.login.invalid) {
+      <p role="alert">Veuillez renseigner votre identifiant.</p>
+    }
+    <p>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+    </p>
+    @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+      <p role="alert">Veuillez renseigner votre mot de passe.</p>
+    }
+    <button type="submit" [disabled]="pending">{{ pending ? 'Connexion en cours…' : 'Se connecter' }}</button>
+  </form>
+  @if (errorMessage) { <p role="alert">{{ errorMessage }}</p> }
+  @if (connected) { <p role="status">Connexion réussie.</p> }
+  <p><a routerLink="/register">Créer un compte</a></p>
+</main>

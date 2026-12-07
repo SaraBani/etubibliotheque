@@ -1,0 +1,8 @@
+<section class="page"><h1>{{ editing ? 'Modifier l’étudiant' : 'Ajouter un étudiant' }}</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+<label>Prénom <input formControlName="firstName" /></label>
+<label>Nom <input formControlName="lastName" /></label>
+<label>Email <input type="email" formControlName="email" /></label>
+@if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+<div class="actions"><button type="submit">{{ editing ? 'Enregistrer' : 'Ajouter' }}</button><a routerLink="/students">Annuler</a></div>
+</form></section>
